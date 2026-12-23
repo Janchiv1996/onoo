@@ -38,12 +38,21 @@ async function owner(req: Request) {
   return t?.is_owner ? t : null;
 }
 
+// after a quiet night the first question to the database can hang: ask something harmless until it answers
+async function wake() {
+  for (const ms of [3000, 5000, 8000, 10000]) {
+    const { error } = await db.from("teachers").select("id").limit(1).abortSignal(AbortSignal.timeout(ms));
+    if (!error) return;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return no(405, "method");
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return no(400, "json"); }
   try {
+    await wake();
     const email = String(b.email ?? "").trim().toLowerCase(), password = String(b.password ?? "");
     if (b.action === "join" || b.action === "reset") {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return no(400, "email");
