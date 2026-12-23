@@ -328,7 +328,7 @@ body.badge #grid .st{box-shadow:0 0 0 2px var(--yellow)}
     <button class="sec" id="ovQuit">Програмыг хаах</button>
     <label id="autoL" class="hide" style="display:block;margin:10px 0 0;font-size:15px"><input type="checkbox" id="autoOn" style="width:18px;height:18px;vertical-align:-3px"> Компьютер асахад хамт нээгдэнэ</label>
     <div class="err" id="ovErr"></div>
-    <div id="ovInfo" style="font-size:13px;color:#a9b0e8;margin-top:8px">Хувилбар: 1.0.0 · холбогдож байна…</div>
+    <div id="ovInfo" style="font-size:13px;color:#a9b0e8;margin-top:8px">Хувилбар: 1.0.1 · холбогдож байна…</div>
   </div>
 </div>
 
@@ -1653,7 +1653,7 @@ async function overlay(desk) {
 
   if (!db) { err('Мэдээллийн сантай холбогдсонгүй.'); return; }
   let last = null;
-  const info = t => { $('ovInfo').textContent = 'Хувилбар: 1.0.0 · ' + t; };
+  const info = t => { $('ovInfo').textContent = 'Хувилбар: 1.0.1 · ' + t; };
   info('мэдээллийн сантай холбогдсон ✓');
   db.doc(FEED).onSnapshot(s => {
     info('холбогдсон ✓ · сүүлд шинэчлэгдсэн ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
@@ -1682,7 +1682,7 @@ const SAY = { wrong: 'Имэйл эсвэл нууц үг буруу байна.
 async function start() {
   db = await claude.use('db'); const desk = await claude.use('desktop');
   $('auth').classList.add('hide');
-  try { const s = await Promise.race([db.doc('meta/classes').get(), new Promise((_, no) => setTimeout(no, 6000))]); setClasses(s.exists ? s.data().list : []); } catch {}
+  try { const s = await Promise.race([db.doc('meta/classes').get(), new Promise((_, no) => setTimeout(no, 9000))]); setClasses(s.exists ? s.data().list : []); } catch {}
   if (desk) { await overlay(desk); if (!bg.live) desk.window.show().catch(() => {}); } else controller();
 }
 (async () => {
