@@ -1,0 +1,39 @@
+name: build
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: build, cancel-in-progress: false }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v4
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: win
+      - run: Copy-Item -Recurse ../site site; npm run dist
+        working-directory: win
+      - name: install and start it
+        run: |
+          Start-Process -Wait out/Oroltsoo-Setup.exe -ArgumentList '/S'
+          node smoke.mjs
+        working-directory: win
+      - name: release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=v$(node -p "require('./win/package.json').version")
+          gh release view $V >/dev/null 2>&1 || gh release create $V --title "Оролцооны оноо $V" --notes "Windows програм"
+          gh release upload $V win/out/Oroltsoo-Setup.exe --clobber
