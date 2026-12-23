@@ -8,4 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sS -X POST https://qjxpyqcrnmedhzsbskwa.supabase.co/functions/v1/account -H 'content-type: application/json' -d '{"action":"join","code":"AWAKE","email":"awake@example.com","password":"awake-awake","name":"awake"}' | grep -q '"code"'
+          for i in 1 2 3 4 5; do
+            A=$(curl -sS -m 60 -X POST https://qjxpyqcrnmedhzsbskwa.supabase.co/functions/v1/account -H 'content-type: application/json' -d '{"action":"join","code":"AWAKE","email":"awake@example.com","password":"awake-awake","name":"awake"}' || true)
+            echo "try $i"; case "$A" in *'"code"'*) exit 0;; esac; sleep 30
+          done
+          exit 1
