@@ -1,0 +1,11 @@
+# the free database goes to sleep after a week without use; this keeps it awake
+name: awake
+on:
+  schedule: [{ cron: '17 3 * * 1,4' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -X POST https://qjxpyqcrnmedhzsbskwa.supabase.co/functions/v1/account -H 'content-type: application/json' -d '{"action":"join","code":"AWAKE","email":"awake@example.com","password":"awake-awake","name":"awake"}' | grep -q '"code"'
