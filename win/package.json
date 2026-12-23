@@ -1,0 +1,46 @@
+{
+ "name": "oroltsoo",
+ "productName": "Oroltsoo",
+ "version": "1.0.0",
+ "description": "Оролцооны оноо",
+ "author": "Janchiv",
+ "main": "main.js",
+ "private": true,
+ "scripts": {
+  "dist": "electron-builder --win nsis --x64 --publish never"
+ },
+ "build": {
+  "appId": "mn.shinemongol3.oroltsoo",
+  "files": [
+   "main.js",
+   "preload.js",
+   "icon.png",
+   "site/**"
+  ],
+  "electronLanguages": [
+   "en-US"
+  ],
+  "directories": {
+   "output": "out"
+  },
+  "win": {
+   "icon": "icon.png",
+   "target": "nsis"
+  },
+  "nsis": {
+   "oneClick": true,
+   "perMachine": false,
+   "artifactName": "Oroltsoo-Setup.exe",
+   "shortcutName": "Оролцооны оноо",
+   "createDesktopShortcut": "always",
+   "runAfterFinish": true,
+   "deleteAppDataOnUninstall": true
+  },
+  "publish": null
+ },
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ },
+ "repository": "github:Janchiv1996/onoo"
+}
