@@ -1,5 +1,5 @@
 // Оролцооны оноо for Windows: a see-through window over the slides, a tray icon, and nothing else.
-const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, protocol, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, protocol, session, shell } = require('electron');
 const path = require('path'), fs = require('fs');
 const HOME = 'https://janchiv1996.github.io/onoo/', ORIGIN = 'app://onoo';
 if (process.env.ONOO_DATA) app.setPath('userData', process.env.ONOO_DATA);
@@ -62,7 +62,7 @@ app.whenReady().then(() => {
   win = new BrowserWindow({ ...d, show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, title: 'Оролцооны оноо',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, devTools: !app.isPackaged } });
   win.setAlwaysOnTop(true, 'screen-saver');
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.setWindowOpenHandler(({ url }) => { if (url === HOME + 'privacy.html') shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, to) => { if (!to.startsWith(ORIGIN + '/')) e.preventDefault(); });
   for (const n of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(n, () => win?.webContents.send('displays'));
   setTray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')), 'Оролцооны оноо', ['Нээх']);

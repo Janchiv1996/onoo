@@ -11,5 +11,5 @@ contextBridge.exposeInMainWorld('onooDesk', {
   },
   screen: { getAllDisplays: () => ipc.invoke('displays'), onChange: f => { screens = f; } },
   tray: { set: t => { clicks = t.menu.map(m => m.click); return ipc.invoke('tray', { icon: t.icon, tip: t.toolTip, labels: t.menu.map(m => m.label) }); } },
-  autoStart: { get: () => ipc.invoke('auto'), set: v => ipc.invoke('auto', v) }
+  autoStart: process.windowsStore ? null : { get: () => ipc.invoke('auto'), set: v => ipc.invoke('auto', v) }   // Store apps: Windows does not let the program set this itself
 });
