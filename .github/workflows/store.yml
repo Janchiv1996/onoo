@@ -3,6 +3,7 @@ name: store
 on:
   workflow_dispatch:
   push: { branches: [main], paths: ['win/**', 'site/**', '.github/workflows/store.yml'] }
+permissions: { contents: write }
 jobs:
   store:
     runs-on: windows-latest
@@ -35,6 +36,9 @@ jobs:
           node smoke-store.mjs
           if ($LASTEXITCODE) { exit 1 }
           Get-Process Oroltsoo | Stop-Process -Force; Get-AppxPackage $id.identityName | Remove-AppxPackage
+      - name: put it with the releases
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload v1.0.0 out-store/Oroltsoo-Store.appx --clobber
       - name: Microsoft's pre-check
         continue-on-error: true
         timeout-minutes: 15
